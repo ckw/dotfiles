@@ -38,5 +38,5 @@ def switch_to_match(str)
   exit 3
 end
 
-($stderr.puts("usage: match_str <str>"); exit 1) unless ARGV.length == 1
+($stderr.puts("usage: gsw <str>"); exit 1) unless ARGV.length == 1
 switch_to_match(ARGV[0])
