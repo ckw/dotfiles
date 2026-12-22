@@ -1,10 +1,13 @@
 # brew bundle --file=~/dotfiles/Brewfile
+brew "bat"
 brew "byobu"
 brew "coreutils" # shuf, for gen_password
 brew "fd"
 brew "fzf"
+brew "git-delta"
 brew "neovim"
 brew "ripgrep"
+brew "zoxide"
 
 if OS.mac?
   cask "font-hack"

@@ -6,6 +6,13 @@
     autocrlf = false
     eol = lf
     whitespace = trailing-space,space-before-tab
+    pager = "if command -v delta > /dev/null; then delta; else less -FRX; fi"
+[interactive]
+    diffFilter = "if command -v delta > /dev/null; then delta --color-only; else cat; fi"
+[delta]
+    dark = true
+    line-numbers = true
+    navigate = true # n and N jump between files
 [push]
     default = upstream
 [alias]

@@ -52,11 +52,15 @@ source $DOTFILES/zsh/functions.zsh
 # fzf: ^R searches history, ^T inserts a path, **<Tab> completes. Its Alt-C is
 # off: in vi mode it is the same as Esc then c, and Aerospace uses the key.
 FZF_ALT_C_COMMAND=
+FZF_CTRL_T_OPTS="--preview 'if [ -d {} ]; then ls -A {}; else bat --color=always --style=numbers --line-range=:200 {} 2> /dev/null || cat {}; fi'"
 if [[ -f ~/.fzf.zsh ]]; then
   source ~/.fzf.zsh # fzf older than 0.48
 elif (( $+commands[fzf] )) && [[ -z $ZSH_EXECUTION_STRING ]]; then # not for zsh -c
   source <(fzf --zsh)
 fi
+
+# z <part of a name> jumps to a folder visited before; zi picks from a list
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 true # start with a green prompt when the last test above is false
