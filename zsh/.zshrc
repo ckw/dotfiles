@@ -63,4 +63,9 @@ fi
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# A reminder of something I'm learning, dimmed, in new terminals
+if [[ -t 1 && -z $ZSH_EXECUTION_STRING ]]; then
+  print -nP '%F{8}'; $DOTFILES/bin/learn random; print -nP '%f'
+fi
 true # start with a green prompt when the last test above is false

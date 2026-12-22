@@ -3,6 +3,7 @@
 #
 #   learn         show the list
 #   learn edit    edit it
+#   learn random  print one item; new shells do this (see zsh/.zshrc)
 set -euo pipefail
 
 list=$(dirname "$(dirname "$(readlink -f "$0")")")/share/learn.md
@@ -16,5 +17,17 @@ case ${1-} in
     fi
     ;;
   edit) exec ${EDITOR:-nvim} "$list" ;;
-  *) echo "usage: learn [edit]" >&2; exit 2 ;;
+  random)
+    awk -v seed=$RANDOM '
+      /^## / { section = substr($0, 4) }
+      /^- / {
+        item = substr($0, 3)
+        gsub(/`/, "", item)
+        sub(/   +/, "  ", item)
+        items[++n] = section " · " item
+      }
+      END { srand(seed); if (n) print items[int(rand() * n) + 1] }
+    ' "$list"
+    ;;
+  *) echo "usage: learn [edit|random]" >&2; exit 2 ;;
 esac
