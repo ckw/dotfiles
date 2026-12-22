@@ -52,7 +52,7 @@ alias gst='git stash'
 # Programs
 alias cb='cabal build'
 alias e='echo'
-alias h='htop'
+alias h='btop'
 alias k='kill'
 alias lc='litecoind'
 alias red='redis-cli'

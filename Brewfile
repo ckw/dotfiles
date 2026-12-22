@@ -1,5 +1,6 @@
 # brew bundle --file=~/dotfiles/Brewfile
 brew "bat"
+brew "btop"
 brew "byobu"
 brew "coreutils" # shuf, for gen_password
 brew "fd"
