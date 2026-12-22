@@ -42,7 +42,6 @@ setopt menu_complete # show a completion on the first Tab
 # Vi mode
 set -o vi
 bindkey -M viins 'jk' vi-cmd-mode
-bindkey '^R' history-incremental-search-backward
 
 autoload -Uz compinit && compinit -u
 
@@ -50,6 +49,14 @@ source $DOTFILES/zsh/prompt.zsh
 source $DOTFILES/zsh/aliases.zsh
 source $DOTFILES/zsh/functions.zsh
 
-[[ -f ~/.fzf.zsh ]] && source ~/.fzf.zsh
+# fzf: ^R searches history, ^T inserts a path, **<Tab> completes. Its Alt-C is
+# off: in vi mode it is the same as Esc then c, and Aerospace uses the key.
+FZF_ALT_C_COMMAND=
+if [[ -f ~/.fzf.zsh ]]; then
+  source ~/.fzf.zsh # fzf older than 0.48
+elif (( $+commands[fzf] )) && [[ -z $ZSH_EXECUTION_STRING ]]; then # not for zsh -c
+  source <(fzf --zsh)
+fi
+
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
 true # start with a green prompt when the last test above is false
