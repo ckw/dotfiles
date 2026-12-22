@@ -2,13 +2,12 @@
     name = Connor Williams
     email = jricacosta+github@gmail.com
 [core]
-    excludesfile = ~/.gitignore
     safecrlf = true
     autocrlf = false
     eol = lf
     whitespace = trailing-space,space-before-tab
 [push]
-    default = tracking
+    default = upstream
 [alias]
     hist = log --pretty=format:\"%h %ad | %s%d [%an]\" --graph --date=short
     lg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative

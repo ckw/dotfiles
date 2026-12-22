@@ -1,0 +1,4 @@
+.DS_Store
+*.un~
+*.swp
+**/.claude/settings.local.json
