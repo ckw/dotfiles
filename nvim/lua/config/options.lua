@@ -6,6 +6,7 @@ local o = vim.opt
 o.termguicolors = true
 o.background = "dark"
 o.cursorline = true
+o.signcolumn = "yes" -- always there, so text does not shift when signs appear
 o.cmdheight = 4
 o.scrolloff = 5
 o.showmatch = true
