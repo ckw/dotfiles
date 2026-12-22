@@ -8,6 +8,7 @@ endif
 
 " Set default background and foreground.
 set background=dark
+let g:colors_name = "ckw"
 hi Normal ctermfg=white ctermbg=black guifg=white guibg=#404040
 
 "hi Comment                   guifg=#ac4a03
