@@ -1,0 +1,20 @@
+#! /usr/bin/env bash
+# Show the things I'm currently learning, from share/learn.md
+#
+#   learn         show the list
+#   learn edit    edit it
+set -euo pipefail
+
+list=$(dirname "$(dirname "$(readlink -f "$0")")")/share/learn.md
+
+case ${1-} in
+  '')
+    if command -v bat > /dev/null; then
+      bat --style=plain "$list"
+    else
+      cat "$list"
+    fi
+    ;;
+  edit) exec ${EDITOR:-nvim} "$list" ;;
+  *) echo "usage: learn [edit]" >&2; exit 2 ;;
+esac
