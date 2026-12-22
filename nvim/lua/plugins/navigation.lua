@@ -1,5 +1,16 @@
 return {
   {
+    "stevearc/oil.nvim", -- edit a directory like a buffer; :w applies changes
+    config = function()
+      require("oil").setup({
+        delete_to_trash = true,
+        view_options = { show_hidden = true },
+        keymaps = { ["<C-h>"] = false, ["<C-l>"] = false }, -- keep 0 and $
+      })
+      vim.keymap.set("n", "-", ":Oil<CR>", { silent = true, desc = "Open parent directory" })
+    end,
+  },
+  {
     "easymotion/vim-easymotion",
     init = function()
       vim.g.EasyMotion_do_mapping = 0
