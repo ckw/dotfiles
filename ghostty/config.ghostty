@@ -1,0 +1,4 @@
+# Migrated from ~/.config/alacritty/alacritty.yml.
+# Ghostty automatically selects Hack's native bold and italic faces.
+font-family = Hack
+font-size = 16
