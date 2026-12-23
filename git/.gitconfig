@@ -14,7 +14,7 @@
     line-numbers = true
     navigate = true # n and N jump between files
 [push]
-    default = upstream
+    default = simple
 [alias]
     hist = log --pretty=format:\"%h %ad | %s%d [%an]\" --graph --date=short
     lg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --date=relative
