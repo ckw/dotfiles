@@ -52,7 +52,8 @@ def run_git(args, check=True, quiet=False):
     cmd = ["git", *args]
     try:
         return subprocess.run(
-            cmd, check=check, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+            cmd, check=check, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, errors="surrogateescape",  # paths may not be valid UTF-8
         )
     except subprocess.CalledProcessError as e:
         if e.stderr and not quiet:
@@ -226,21 +227,6 @@ def file_matches_filter(
     return True
 
 
-def is_binary_file(filename: str, rev: str) -> bool:
-    """Check if a file is binary in the given revision."""
-    try:
-        result = run_git(["diff", "--numstat", f"{rev}^..{rev}", "--", filename], check=False)
-        if result.returncode != 0:
-            return False
-        # Binary files show as "-\t-\t" in numstat
-        for line in result.stdout.strip().splitlines():
-            if line.startswith("-\t-\t"):
-                return True
-        return False
-    except Exception:
-        return False
-
-
 def get_commits_in_range(rev_spec: str | None, since: datetime | None, until: datetime | None) -> list[dict]:
     """
     Get all non-merge commits in the range/ref, optionally filtered by time.
@@ -273,10 +259,31 @@ def get_commits_in_range(rev_spec: str | None, since: datetime | None, until: da
     return commits
 
 
-def get_files_changed_in_commit(sha: str) -> list[str]:
-    """Get list of files changed in a commit."""
-    result = run_git(["diff-tree", "--no-commit-id", "--name-only", "-r", sha])
-    return [f for f in result.stdout.strip().splitlines() if f.strip()]
+def get_text_files_by_commit(rev_spec: str, since: datetime | None, until: datetime | None) -> dict[str, list[str]]:
+    """
+    Map each non-merge commit sha in the range to the non-binary files it changed.
+    Uses one git call for the whole range; a process per commit or file is very slow.
+    """
+    # log.showRoot=true so a root commit lists its files whatever the user's config says
+    args = ["-c", "log.showRoot=true", "log", "--no-merges", "--no-renames",
+            "--numstat", "-z", "--format=%x01%H"]
+    if since:
+        args.append(f"--since={since.isoformat()}")
+    if until:
+        args.append(f"--until={until.isoformat()}")
+    args.append(rev_spec)
+
+    files_by_commit = {}
+    for record in run_git(args).stdout.split("\x01")[1:]:
+        sha, *entries = record.split("\0")
+        files = files_by_commit[sha] = []
+        for entry in entries:
+            # "<insertions>\t<deletions>\t<path>", with "-" for both counts if binary
+            fields = entry.lstrip("\n").split("\t", 2)
+            if len(fields) == 3 and fields[0] != "-":
+                files.append(fields[2])
+
+    return files_by_commit
 
 
 def get_diff_stat_for_files(rev_range: str, files: list[str]) -> tuple[str, dict]:
@@ -489,12 +496,13 @@ Examples:
         filtered_commits = []
         excluded_by_ft = 0
 
-        for commit in all_commits:
-            files = get_files_changed_in_commit(commit["sha"])
-            matching_files = [f for f in files if file_matches_filter(f, whitelist, blacklist, has_test_alias)]
+        files_by_commit = {}
+        if all_commits:
+            files_by_commit = get_text_files_by_commit("HEAD" if time_only_mode else rng, since, until)
 
-            # Exclude binary files
-            matching_files = [f for f in matching_files if not is_binary_file(f, commit["sha"])]
+        for commit in all_commits:
+            files = files_by_commit.get(commit["sha"], [])
+            matching_files = [f for f in files if file_matches_filter(f, whitelist, blacklist, has_test_alias)]
 
             if matching_files:
                 filtered_commits.append(commit)
